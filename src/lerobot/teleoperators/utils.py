@@ -13,12 +13,14 @@
 # limitations under the License.
 
 from enum import Enum
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from lerobot.utils.import_utils import make_device_from_device_class
 
 from .config import TeleoperatorConfig
-from .teleoperator import Teleoperator
+
+if TYPE_CHECKING:
+    from .teleoperator import Teleoperator
 
 
 class TeleopEvents(Enum):
@@ -31,9 +33,28 @@ class TeleopEvents(Enum):
     TERMINATE_EPISODE = "terminate_episode"
 
 
-def make_teleoperator_from_config(config: TeleoperatorConfig) -> Teleoperator:
+def make_teleoperator_from_config(
+    config: TeleoperatorConfig, *, arm_action_prefix: str = ""
+) -> "Teleoperator":
     # TODO(Steven): Consider just using the make_device_from_device_class for all types
-    if config.type == "keyboard":
+    if config.type == "composite":
+        from lerobot.processor.base_input_mapping import BaseInputMappingStep
+
+        from .composite import CompositeTeleoperator, CompositeTeleoperatorConfig
+
+        config = cast(CompositeTeleoperatorConfig, config)
+        base = make_teleoperator_from_config(config.base)
+        mapping_type = BaseInputMappingStep.get_known_choices().get(base.name)
+        mapping = config.mapping
+        if mapping is None:
+            mapping = mapping_type() if mapping_type is not None else None
+        elif mapping_type is None or not isinstance(mapping, mapping_type):
+            raise ValueError(f"The base mapping must match the {base.name!r} base input.")
+        devices = [(base, "")]
+        if config.arm is not None:
+            devices.append((make_teleoperator_from_config(config.arm), arm_action_prefix))
+        return CompositeTeleoperator(devices, config, mapping=mapping)
+    elif config.type == "keyboard":
         from .keyboard import KeyboardTeleop
 
         return KeyboardTeleop(config)
@@ -41,12 +62,16 @@ def make_teleoperator_from_config(config: TeleoperatorConfig) -> Teleoperator:
         from .koch_leader import KochLeader
 
         return KochLeader(config)
+    elif config.type == "omx_leader":
+        from .omx_leader import OmxLeader
+
+        return OmxLeader(config)
     elif config.type == "so100_leader":
-        from .so100_leader import SO100Leader
+        from .so_leader import SO100Leader
 
         return SO100Leader(config)
     elif config.type == "so101_leader":
-        from .so101_leader import SO101Leader
+        from .so_leader import SO101Leader
 
         return SO101Leader(config)
     elif config.type == "mock_teleop":
@@ -69,16 +94,44 @@ def make_teleoperator_from_config(config: TeleoperatorConfig) -> Teleoperator:
         from .homunculus import HomunculusArm
 
         return HomunculusArm(config)
-    elif config.type == "bi_so100_leader":
-        from .bi_so100_leader import BiSO100Leader
+    elif config.type == "unitree_g1":
+        from .unitree_g1 import UnitreeG1Teleoperator
 
-        return BiSO100Leader(config)
+        return UnitreeG1Teleoperator(config)
+    elif config.type == "bi_so_leader":
+        from .bi_so_leader import BiSOLeader
+
+        return BiSOLeader(config)
     elif config.type == "reachy2_teleoperator":
         from .reachy2_teleoperator import Reachy2Teleoperator
 
         return Reachy2Teleoperator(config)
+    elif config.type == "openarm_leader":
+        from .openarm_leader import OpenArmLeader
+
+        return OpenArmLeader(config)
+    elif config.type == "bi_openarm_leader":
+        from .bi_openarm_leader import BiOpenArmLeader
+
+        return BiOpenArmLeader(config)
+    elif config.type == "openarm_mini":
+        from .openarm_mini import OpenArmMini
+
+        return OpenArmMini(config)
+    elif config.type == "bi_openarm_mini":
+        from .bi_openarm_mini import BiOpenArmMini
+
+        return BiOpenArmMini(config)
+    elif config.type == "rebot_102_leader":
+        from .rebot_102_leader import RebotArm102Leader
+
+        return RebotArm102Leader(config)
+    elif config.type == "bi_rebot_102_leader":
+        from .bi_rebot_102_leader import BiRebot102Leader
+
+        return BiRebot102Leader(config)
     else:
         try:
-            return cast(Teleoperator, make_device_from_device_class(config))
+            return cast("Teleoperator", make_device_from_device_class(config))
         except Exception as e:
             raise ValueError(f"Error creating robot with config {config}: {e}") from e
