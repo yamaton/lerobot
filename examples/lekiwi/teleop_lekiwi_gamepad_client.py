@@ -30,14 +30,14 @@ from lerobot.processor.converters import (
     transition_to_robot_action,
 )
 from lerobot.robots.lekiwi.lekiwi_client import LeKiwiClient, LeKiwiClientConfig
-from lerobot.robots.so100_follower.robot_kinematic_processor import (
+from lerobot.robots.so_follower.robot_kinematic_processor import (
     EEBoundsAndSafety,
     EEReferenceAndDelta,
     GripperVelocityToJoint,
     InverseKinematicsEEToJoints,
 )
 from lerobot.teleoperators.gamepad import GamepadTeleop, GamepadTeleopConfig
-from lerobot.utils.robot_utils import busy_wait
+from lerobot.utils.robot_utils import precise_sleep
 
 # Setup logging
 logging.basicConfig(
@@ -180,7 +180,7 @@ def main():
                 if action:
                     _ = robot.send_action(action)
 
-                busy_wait(max(1.0 / FPS - (time.perf_counter() - t0), 0.0))
+                precise_sleep(max(1.0 / FPS - (time.perf_counter() - t0), 0.0))
             except ConnectionError as e:
                 logger.warning(f"A communication error occurred: {e}. Skipping this cycle.")
                 time.sleep(0.1)

@@ -31,13 +31,13 @@ from lerobot.processor.converters import (
     transition_to_robot_action,
 )
 from lerobot.robots.lekiwi.lekiwi import LeKiwi, LeKiwiConfig
-from lerobot.robots.so100_follower.robot_kinematic_processor import (
+from lerobot.robots.so_follower.robot_kinematic_processor import (
     EEBoundsAndSafety,
     EEReferenceAndDelta,
     GripperVelocityToJoint,
     InverseKinematicsEEToJoints,
 )
-from lerobot.utils.robot_utils import busy_wait
+from lerobot.utils.robot_utils import precise_sleep
 
 import websockets
 

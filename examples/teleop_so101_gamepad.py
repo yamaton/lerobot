@@ -7,16 +7,16 @@ from lerobot.processor.converters import (
     robot_action_observation_to_transition,
     transition_to_robot_action,
 )
-from lerobot.robots.so100_follower.robot_kinematic_processor import (
+from lerobot.robots.so_follower.robot_kinematic_processor import (
     EEBoundsAndSafety,
     EEReferenceAndDelta,
     GripperVelocityToJoint,
     InverseKinematicsEEToJoints,
 )
-from lerobot.robots.so101_follower.config_so101_follower import SO101FollowerConfig
-from lerobot.robots.so101_follower.so101_follower import SO101Follower
+from lerobot.robots.so_follower import SO101FollowerConfig
+from lerobot.robots.so_follower import SO101Follower
 from lerobot.teleoperators.gamepad import GamepadTeleop, GamepadTeleopConfig
-from lerobot.utils.robot_utils import busy_wait
+from lerobot.utils.robot_utils import precise_sleep
 from lerobot.utils.visualization_utils import init_rerun, log_rerun_data
 
 # Setup logging
@@ -94,7 +94,7 @@ try:
             # Visualize
             log_rerun_data(observation=gamepad_action, action=follower_joints_act)
 
-            busy_wait(max(1.0 / FPS - (time.perf_counter() - t0), 0.0))
+            precise_sleep(max(1.0 / FPS - (time.perf_counter() - t0), 0.0))
         except ConnectionError as e:
             logger.warning(f"A communication error occurred: {e}. Skipping this cycle.")
             time.sleep(0.1)

@@ -20,7 +20,7 @@ import logging
 import time
 import socket
 
-from lerobot.utils.robot_utils import busy_wait
+from lerobot.utils.robot_utils import precise_sleep
 from lerobot.robots.lekiwi import LeKiwi, LeKiwiConfig
 
 import websockets

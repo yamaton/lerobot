@@ -12,7 +12,7 @@ import time
 import pygame
 
 from lerobot.robots.lekiwi.lekiwi import LeKiwi, LeKiwiConfig
-from lerobot.utils.robot_utils import busy_wait
+from lerobot.utils.robot_utils import precise_sleep
 from lerobot.model.SO101Robot import SO101Kinematics
 
 
@@ -382,7 +382,7 @@ def main():
                 action = {**left_action, **base_action}
                 robot.send_action(action)
 
-                busy_wait(max(1.0 / FPS - (time.perf_counter() - t0), 0.0))
+                precise_sleep(max(1.0 / FPS - (time.perf_counter() - t0), 0.0))
 
                 obs = robot.get_observation()
 

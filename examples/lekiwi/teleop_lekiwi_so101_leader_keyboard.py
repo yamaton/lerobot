@@ -17,11 +17,11 @@ import argparse
 import logging
 import time
 
-from lerobot.teleoperators.so101_leader import SO101Leader, SO101LeaderConfig
+from lerobot.teleoperators.so_leader import SO101Leader, SO101LeaderConfig
 from lerobot.teleoperators.keyboard import KeyboardTeleop, KeyboardTeleopConfig
 from lerobot.robots.lekiwi.lekiwi import LeKiwi, LeKiwiConfig
 
-from lerobot.utils.robot_utils import busy_wait
+from lerobot.utils.robot_utils import precise_sleep
 
 
 # Setup logging
@@ -148,7 +148,7 @@ def main():
                 # --- Send Action to Robot ---
                 robot.send_action(action)
 
-                busy_wait(max(1.0 / FPS - (time.perf_counter() - t0), 0.0))
+                precise_sleep(max(1.0 / FPS - (time.perf_counter() - t0), 0.0))
 
             except ConnectionError as e:
                 logger.warning(

@@ -18,8 +18,7 @@ from lerobot.robots import (
     RobotConfig,
     koch_follower,  # noqa: F401
     make_robot_from_config,
-    so100_follower,  # noqa: F401
-    so101_follower,  # noqa: F401
+    so_follower,  # noqa: F401  (registers so100_follower and so101_follower)
 )
 from lerobot.utils.utils import init_logging
 
